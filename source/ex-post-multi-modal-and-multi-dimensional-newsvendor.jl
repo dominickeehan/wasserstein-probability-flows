@@ -58,8 +58,9 @@ for repetition in 1:repetitions
 
     for t in 1:history_length
         demands[repetition][t] = rand(MixtureModel(MvNormal, [(μs[i], Diagonal(fill((σ)^2, dimensions))) for i in 1:modes]))
-        
-        for i in eachindex(μs); μs[i] += rand(shift_distribution[1]); end
+
+        # No shift after the last demand, so the final demands below are one shift ahead of it.
+        if t < history_length; for i in eachindex(μs); μs[i] += rand(shift_distribution[1]); end; end
 
     end
 

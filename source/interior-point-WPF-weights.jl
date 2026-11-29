@@ -147,7 +147,7 @@ function interior_point_WPF(D, λ; tolerance = 1e-10, ρ = 1e-10, maximum_iterat
                         M[j, j] += h; M[T + i, T + i] += h; M[j, T + i] -= h; M[T + i, j] -= h
                 end
 
-                # Stop if M cannot be factorized, which the regularization ρ prevents in practice.
+                # Stop if M cannot be factorized, which the regularization ρ prevents in almost every solve.
                 F = cholesky!(Symmetric(M); check = false)
                 if !issuccess(F); break; end
 
@@ -173,6 +173,9 @@ function interior_point_WPF(D, λ; tolerance = 1e-10, ρ = 1e-10, maximum_iterat
 
         end
 
+        # M can still fail to factorize near the optimum in rare solves. Solve again with a regularization a
+        # hundred times larger if so. The regularization changes the steps and not the optimum.
+        if !converged && ρ < 1e-9; return interior_point_WPF(D, λ; tolerance = tolerance, ρ = 100ρ, maximum_iterations = maximum_iterations); end
         if !converged; error("WPF interior-point method stopped before convergence"); end
 
         return s, e, G, x

@@ -20,7 +20,7 @@ training_T = length(training_data)
 testing_data = extracted_data[training_testing_split+1:end]
 testing_T = length(testing_data)
 
-parameter_tuning_window = 2*12 # 3 # 2*12
+parameter_tuning_window = 3*12 # Three years.
 
 LogRange(start, stop, len) = exp.(LinRange(log(start), log(stop), len))
 

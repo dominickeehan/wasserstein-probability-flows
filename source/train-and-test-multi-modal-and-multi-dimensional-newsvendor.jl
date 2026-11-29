@@ -22,9 +22,9 @@ modes = 3
 # parameter tuning window, as in the dairy and stock scripts (which use 24 periods). Longer windows
 # are compared too.
 trajectories = 30
-periods = 200
+periods = 250
 testing_periods = 100
-parameter_tuning_windows = [24, 48, 72]
+parameter_tuning_windows = [24, 48, 72, 100]
 
 # Initial demand-distribution parameters. Mixture of axis-aligned normals.
 μ = [i*100 for i in 1:modes]

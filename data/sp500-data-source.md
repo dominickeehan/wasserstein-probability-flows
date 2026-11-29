@@ -69,3 +69,16 @@ Of those six erroneous candidates, five (`CPAY`, `ECHO`, `IQV`, `UAA`, and `WTW`
 - Missing or non-numeric return cells in the output: `0`
 - Duplicate output tickers: `0`
 - Output tickers outside the point-in-time 500: `0`
+
+## Daily returns, 2014 to 2025
+
+`daily-stock-returns-S&P-500-2014-survivors.csv` contains 3,017 daily returns, from 3 January 2014 through 31 December 2025, for 370 of the 379 survivors above. It is made by `source/download-daily-stock-returns-S&P-500.jl` from the same Yahoo Finance chart endpoint with `interval=1d`, downloaded on 23 November 2026.
+
+- Daily return definition: `adjusted_close[t] / adjusted_close[t-1] - 1` over consecutive trading days.
+- Trading days are the days on which most of the 379 stocks have a price (3,018 days).
+- Yahoo writes share classes with a hyphen, so `BRK.B` and `BF.B` are downloaded as `BRK-B` and `BF-B`.
+- Missing prices (dropped): `AVB`, `EA`, `EQR` and `LEG` no longer have a 2014–2025 history on Yahoo, and `BBBY`, `CBS` (`PSKY`) and `COG` (`CTRA`) do not have a price on every trading day.
+- Stale prices (dropped): `MWV` (stored under `SW`) has an unchanged adjusted close on 57% of days from 2014 to July 2024. The rule drops any stock whose price does not change on more than 5% of days.
+- False returns (dropped): Yahoo records Danaher's July 2016 spin-off of Fortive both as a 1.319:1 split and as a $24.56 dividend. This gives `DHR` a 61% return on 5 July 2016, when its split-adjusted close rose 3.6%. The rule drops any stock whose dividend adjustment creates a daily return over 20% in size that the split-adjusted closes do not show. The monthly survivor file above has the same error as a 65% return for `DHR` in June 2016.
+
+Survivorship applies as for the monthly file: every stock was in the January 2014 S&P 500 and still has a complete price history at the end of 2025.
