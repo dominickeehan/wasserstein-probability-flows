@@ -1,16 +1,15 @@
-using JuMP, LinearAlgebra, COPT
+using JuMP, LinearAlgebra, Gurobi
 
-portfolio_optimizer = let attributes = Pair{String, Int}[
-        "Logging" => 0,
-        "LogToConsole" => 0,
-    ]
-    copt_threads = get(ENV, "COPT_THREADS", Threads.nthreads() > 1 ? "1" : "")
-    if !isempty(copt_threads)
-        number_of_copt_threads = parse(Int, copt_threads)
-        @assert number_of_copt_threads > 0 "COPT_THREADS must be positive."
-        push!(attributes, "Threads" => number_of_copt_threads)
+# Each model gets its own Gurobi environment, started without the licence banner, as environments
+# are not thread safe.
+portfolio_optimizer = let attributes = Pair{String, Int}[]
+    gurobi_threads = get(ENV, "GUROBI_THREADS", Threads.nthreads() > 1 ? "1" : "")
+    if !isempty(gurobi_threads)
+        number_of_gurobi_threads = parse(Int, gurobi_threads)
+        @assert number_of_gurobi_threads > 0 "GUROBI_THREADS must be positive."
+        push!(attributes, "Threads" => number_of_gurobi_threads)
     end
-    optimizer_with_attributes(COPT.Optimizer, attributes...)
+    optimizer_with_attributes(() -> Gurobi.Optimizer(Gurobi.Env(Dict{String, Any}("OutputFlag" => 0))), attributes...)
 end
 
 function unweighted_cvar(costs)

@@ -85,3 +85,78 @@ function place_plot_boxes!(plt; left, gap = 0, right, top, bottom)
 
     return plt
 end
+
+
+# Moves the margins so that plot boxes stacked in one column sit exactly left, right, top, and
+# bottom points in from the edges of the figure, with equal heights and gap points between them.
+# Then checks that these spaces exactly fit the titles and tick labels plus their padding. Left
+# fits the widest y-axis title and tick labels, and each gap fits the x-axis title and tick labels
+# of the box above it and the top tick label (or title) of the box below it.
+function place_stacked_plot_boxes!(plt; left, right, top, gap, bottom)
+
+    subplots = plt.subplots
+    width, height = plt[:size] .* Plots.px
+    points(length) = length.value / latex_point.value
+    plot_boxes() = (Plots.prepare_output(plt); [Plots.plotarea(sp) for sp in subplots])
+
+    # Plots aligns the boxes of a column and gives them equal heights, so one correction of the
+    # outer margins and of the margin above each gap places the plot boxes exactly.
+    boxes = plot_boxes()
+    for sp in subplots
+        sp[:left_margin] += left * latex_point - Plots.left(boxes[1])
+        sp[:right_margin] += right * latex_point - (width - Plots.right(boxes[1]))
+    end
+    subplots[1][:top_margin] += top * latex_point - Plots.top(boxes[1])
+    for i in 2:length(subplots)
+        subplots[i-1][:bottom_margin] += gap * latex_point - (Plots.top(boxes[i]) - Plots.bottom(boxes[i-1]))
+    end
+    subplots[end][:bottom_margin] += bottom * latex_point - (height - Plots.bottom(boxes[end]))
+
+    boxes = plot_boxes()
+    for (i, box) in enumerate(boxes)
+        @assert isapprox(points(Plots.left(box)), left, atol = 1e-6)
+        @assert isapprox(points(width - Plots.right(box)), right, atol = 1e-6)
+        @assert isapprox(points(Plots.height(box)), points(Plots.height(boxes[1])), atol = 1e-6)
+        i > 1 && @assert isapprox(points(Plots.top(box) - Plots.bottom(boxes[i-1])), gap, atol = 1e-6)
+    end
+    @assert isapprox(points(Plots.top(boxes[1])), top, atol = 1e-6)
+    @assert isapprox(points(height - Plots.bottom(boxes[end])), bottom, atol = 1e-6)
+
+    # The text sizes in points of each box, from GR's text boxes, as in place_plot_boxes!.
+    W = maximum(plt[:size]) / sqrt(3)
+    function needed(sp)
+
+        y_text = Plots.gr_axis_width(sp, sp[:yaxis]) * W
+        x_text = Plots.gr_axis_height(sp, sp[:xaxis]) * W
+        Plots.GR.savestate()
+        if sp[:title] == ""
+            Plots.gr_set_tickfont(sp, sp[:yaxis])
+            ticks = Plots.get_ticks(sp, sp[:yaxis], update = false)
+            top_text = last(Plots.gr_get_ticks_size(ticks, sp[:yaxis][:rotation])) / 2 * W
+        else
+            Plots.gr_set_font(Plots.titlefont(sp), sp)
+            top_text = last(Plots.gr_text_size(sp[:title])) * W
+        end
+        Plots.GR.restorestate()
+
+        return (left = gr_y_title_offset * W + y_text + padding,
+                top = (sp[:title] == "" ? 0 : gr_title_gap * W) + top_text + padding,
+                bottom = gr_x_title_offset * W + x_text + padding)
+    end
+    fits = needed.(subplots)
+    exact = (left = maximum(f.left for f in fits),
+             top = fits[1].top,
+             gap = maximum(fits[i-1].bottom + fits[i].top for i in 2:length(fits)),
+             bottom = fits[end].bottom)
+
+    if !(isapprox(left, exact.left, atol = 0.01) && isapprox(top, exact.top, atol = 0.01) && isapprox(gap, exact.gap, atol = 0.01) && isapprox(bottom, exact.bottom, atol = 0.01))
+        error("The titles and tick labels do not fit exactly. Keeping the figure width as it is, set " *
+              "left = right = $(round(exact.left, digits = 2)), top = $(round(exact.top, digits = 2)), " *
+              "gap = $(round(exact.gap, digits = 2)), and bottom = $(round(exact.bottom, digits = 2)).")
+    end
+
+    println("Plot boxes ", join(("$(round(points(Plots.width(box)), digits = 2)) × $(round(points(Plots.height(box)), digits = 2))" for box in boxes), ", "),
+            " points, in a figure $(round(points(width), digits = 2)) × $(round(points(height), digits = 2)) points.")
+
+    return plt
+end

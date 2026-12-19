@@ -1,5 +1,6 @@
 using CSV
 using Dates
+using Gurobi
 using JuMP
 using LinearAlgebra
 using MathOptInterface
@@ -38,10 +39,10 @@ const tail_parameter_indices = [
 ]
 const eta_parameters_by_tail = [all_eta_parameters[indices] for indices in tail_parameter_indices]
 
+# Each model gets its own Gurobi environment, started without the licence banner, as environments
+# are not thread safe.
 const pilot_portfolio_optimizer = optimizer_with_attributes(
-    COPT.Optimizer,
-    "Logging" => 0,
-    "LogToConsole" => 0,
+    () -> Gurobi.Optimizer(Gurobi.Env(Dict{String, Any}("OutputFlag" => 0))),
     "Threads" => 1,
 )
 

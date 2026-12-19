@@ -1,0 +1,23 @@
+#!/bin/bash
+#PBS -N every_product
+#PBS -J 1-604
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=04:00:00
+
+# One block of products of one supermarket per subjob, from line PBS_ARRAY_INDEX of
+# temp/bidding/every-product-jobs.txt (made by every-product-jobs.jl). Each block is about an hour on one
+# core. A subjob whose results file exists does nothing, so the array can be submitted again.
+
+module load tools/prod
+module load Julia/1.11.6-linux-x86_64
+
+cd "$HOME/wasserstein-probability-flows" || exit 1
+mkdir -p temp/bidding/out/every-product
+
+export JULIA_CPU_TARGET="${JULIA_CPU_TARGET:-generic}"
+export OPENBLAS_NUM_THREADS=1
+export OMP_NUM_THREADS=1
+
+read -r chain first last <<< "$(sed -n "${PBS_ARRAY_INDEX}p" temp/bidding/every-product-jobs.txt)"
+if [ -f "temp/bidding/out/every-product/$chain-rows-$first-$last.jls" ]; then exit 0; fi
+julia --startup-file=no --threads=1 source/pricing/every-product.jl "$chain" "$first:$last" rows

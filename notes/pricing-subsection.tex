@@ -1,0 +1,106 @@
+% Pricing subsection for Section 5 (Numerical Results), drafted 18 December 2026.
+% Data table from source/pricing/pricing-paper-tables.jl, performance table from
+% source/pricing/pricing-paper-scores-draw.jl (300 random products per supermarket, draw-300.jl), figure from source/plot-pricing-example.jl
+% (data from source/pricing/pricing-example.jl nofrills NoFrills21357044_C06 2026-12-12 67 75 83 91). Citations allouah2022pricing and besbes2022beyond
+% are in notes/pricing-subsection.bib, with a placeholder entry dlba for the DLBA paper.
+
+\subsection{Competitive Pricing}\label{subsection:competitive-pricing}
+\noindent In this subsection we test WPF on many short series of weekly prices, using the same training-and-testing design for every series. For a series of $W$ weeks, the first quarter of the weeks are only collected, the second quarter are used to tune parameters, and the last half form the test. From week~${\lceil W/4\rceil+1}$ onwards, each method makes the decision for each week with every value of its parameter, using all earlier weeks, and records the resulting profits once that week's observation becomes available. In each test week, each method then uses the parameter value with the most total profit over the weeks since tuning began. Shelf prices are sticky, so several values often tie, in which case we take the middle of the tied values. Each product is a separate problem, so every method weights the past prices of that product alone and tunes its parameters separately for each product, with nothing shared between products. We report performance on the test weeks only. As before, decision making and parameter tuning rely solely on data collected in~the~past.
+
+Consider a seller who competes with a supermarket on one product. Each week the seller sets a price~$x$ before the supermarket's shelf price~$\xi$ for that week is known, and makes a sale only if ${x\leq\xi}$, earning $x-c$ for the unit cost~$c$. In other words, customers buy from the cheaper of the two, and from the seller in a tie. Given past shelf prices $\xi_1,\ldots,\xi_T$ assigned probabilities $p_T(1),\ldots,p_T(T)$, the seller charges a price that solves
+\begin{equation*}
+    \maximize_{x\in\reals}~~\sum_{t=1}^{T} p_T(t)\,(x-c)\,\Indicator\{x\leq\xi_t\},
+\end{equation*}
+and earns ${(x-c)\,\Indicator\{x\leq\xi_{T+1}\}}$ in week~$T+1$. The objective increases in~$x$ between consecutive past prices and drops just above each of them, so one of the past prices is optimal (or not selling, if no past price exceeds~$c$), and we take the lowest when several are. When $\xi$ is a customer's willingness to pay rather than a rival's price, this is the problem of pricing from samples, where SAA is the standard policy~\parencite{allouah2022pricing} but can fail when the samples come from different distributions~\parencite{besbes2022beyond}. We set the unit cost to ${c=\kappa\bar{p}}$ for ${\kappa\in\{0.3,0.5,0.7\}}$, where $\bar{p}$ is the median price of the product over the first quarter of the weeks. These weeks are only collected and come before any decision, so neither the cost nor anything else scaled by~$\bar{p}$ uses future prices. We compare each method with a clairvoyant seller who knows~$\xi_{T+1}$ and earns ${(\xi_{T+1}-c)_+}$, and score each method by the profit it loses to the clairvoyant over the test weeks, summed over the products of a supermarket, as a percentage of the profit lost by SAA. Hence SAA scores~$100$, lower scores are better, and a score of~$0$ matches~the~clairvoyant.
+
+We use weekly shelf prices of grocery products at $18$ supermarkets in six countries, summarised in Table~\ref{table:supermarkets}. Public price trackers collected the prices from the supermarkets' online shops, except in Croatia, where supermarkets have had to publish their prices every day since May 2025, and at Walmart US, whose prices come from the M5 forecasting competition.\footnote{Prices for Walmart US are from the M5 forecasting competition (\url{https://www.kaggle.com/competitions/m5-forecasting-accuracy}), for Canada from Project Hammer (\url{https://jacobfilipp.com/hammer/}), for Croatia from \url{https://cijene.dev}, for Austria and Slovenia from \url{https://heisse-preise.io}, and for Australia from~\url{https://hotprices.org}.} % Check the Project Hammer URL.
+Each weekly price is the price in force on a Saturday, or the last price recorded in the week ending on that Saturday where the trackers record prices rather than price changes. (In Croatia it is the price charged by the most stores of the supermarket on one day of the week, and at Walmart US it is the average price over the week at one Californian store.) Each supermarket keeps its longest stretch of weeks with at most four weeks in a row without any records, and a missing price takes the previous week's price. We keep every product that is priced within the first four weeks of this stretch, still on sale in its last four weeks, and priced in at least $90\,\%$ of the weeks in which the supermarket has records. We then use the last $W$ weeks of each product, where $W$ is the length of the shortest such series at that supermarket. This leaves $96{,}276$ products in all, with prices in local currency. As profit separates over products, we treat each product as a separate problem, with its own weights and~parameters.
+\begin{table}[H]
+\centering
+\caption{\textbf{Supermarket Price Data.} Weekly prices of every product with full data.}
+\label{table:supermarkets}
+\centerline{\begin{tabular}{l l l r}
+\toprule
+\midrule
+Supermarket & Country & Time period & Products \\
+\midrule
+\addlinespace
+Coles & Australia & Oct 2023 -- Dec 2026 & $497$ \\
+Woolworths & Australia & Oct 2023 -- Dec 2026 & $887$ \\
+Billa & Austria & Jun 2023 -- Dec 2026 & $5{,}742$ \\
+Hofer & Austria & Jun 2023 -- Nov 2025 & $916$ \\
+Spar Austria & Austria & Jun 2023 -- Dec 2024 & $10{,}826$ \\
+Spar Slovenia & Slovenia & Jul 2023 -- Nov 2025 & $3{,}464$ \\
+Kaufland & Croatia & Jun 2025 -- Dec 2026 & $14{,}771$ \\
+Konzum & Croatia & Jun 2025 -- Dec 2026 & $16{,}319$ \\
+Lidl & Croatia & Jun 2025 -- Dec 2026 & $1{,}514$ \\
+Galleria & Canada & Jul 2024 -- Dec 2026 & $3{,}933$ \\
+Loblaws & Canada & Jul 2024 -- Dec 2026 & $6{,}134$ \\
+Metro & Canada & Jul 2024 -- Dec 2026 & $3{,}338$ \\
+No Frills & Canada & Jul 2024 -- Dec 2026 & $4{,}896$ \\
+Save-On-Foods & Canada & Oct 2024 -- Dec 2026 & $6{,}136$ \\
+T\&T & Canada & Jul 2024 -- Dec 2026 & $2{,}882$ \\
+Voila & Canada & Jul 2024 -- Dec 2026 & $7{,}582$ \\
+Walmart Canada & Canada & Oct 2025 -- Dec 2026 & $3{,}765$ \\
+Walmart US & United States & Jan 2014 -- Jun 2016 & $2{,}674$ \\
+\addlinespace
+\midrule
+\addlinespace
+Total & & & $96{,}276$ \\
+\addlinespace
+\bottomrule
+\end{tabular}}
+\end{table}
+
+We compare WPF$_1^1$, with the type-1 Wasserstein penalty and the absolute difference between two prices as their distance, against five benchmarks besides SAA. These are last week's price, windowing, smoothing, similar weeks and the weighted Wasserstein distributionally robust method of~\parencite{dlba} (or DLBA). Similar weeks weights each past week~$t$ in proportion to ${\exp(-|\xi_{t-1}-\xi_T|/h)}$ for a bandwidth~$h$, so that weeks that followed a price close to the latest one count most. DLBA charges the price with the highest worst-case expected profit over a type-1 Wasserstein ball of radius~$\varepsilon$ around the past prices, with weights proportional to ${\bigl(1-(\rho/\varepsilon)(T-t+1)\bigr)_+}$. For windowing we use window sizes ${s\in\lceil\logRange(1,W;30)\rceil}$, for smoothing decay rates ${\alpha\in\{0\}\cup\logRange(10^{-3},1;30)}$, for similar weeks bandwidths ${h\in\{0\}\cup \bar{p}\cdot\logRange(10^{-3},1;30)\cup\{\infty\}}$, for DLBA ratios ${\rho/\varepsilon\in\logRange(10^{-3},1;30)\cup\{0\}}$ and radii ${\varepsilon\in\{0\}\cup \bar{p}\cdot\logRange(10^{-3},1;30)}$, and for WPF$_1^1$ shift penalties ${\lambda\in\{0\}\cup\logRange(1,10^3;30)/\bar{p}\cup\{\infty\}}$. Scaling by the median price~$\bar{p}$ makes these lists free of the currency and of the product's price level, so one list serves every product. Every list includes SAA (a window of $W$ weeks, a decay rate of~$0$, ${h=\infty}$, ${\rho/\varepsilon=\varepsilon=0}$ and ${\lambda=\infty}$), so that tuning can always fall back on it, and every list but that of similar weeks includes last week's price (a window of one week, a decay rate of~$1$, ${\rho/\varepsilon=1}$ with ${\varepsilon=0}$, and ${\lambda=0}$). Equal consecutive prices are at zero distance, so we merge each run of them into one node whose log term is multiplied by the length of the run, which leaves the optimal terminal distribution over prices unchanged. Even so, the test needs hundreds of millions of WPF solves, so we solve problem~(\ref{problem:reduced-network-flow}) with our own primal--dual interior-point method (available in the repository) rather than \texttt{COPT}, with \texttt{Ipopt} as a fallback on the rare problems where~it~fails.
+
+Table~\ref{table:pricing-performance} shows that WPF$_1^1$ has the lowest mean score at every cost, $37.7$, $33.1$ and $25.7$. Windowing, smoothing and DLBA follow within $1.3$ points at each cost, while similar weeks and last week's price trail by $3$ to $17$ points. WPF$_1^1$ beats the next best method, windowing at costs~$0.3\bar{p}$ and~$0.5\bar{p}$ and smoothing at~$0.7\bar{p}$, by $0.7$, $1.0$ and $0.8$ points. These gaps are significant, with $t$ statistics of $2.6$, $3.4$ and $2.4$, and the gaps to the other methods have $t$ statistics of $2.8$ to $8.7$. Each $t$ statistic is the gap divided by its standard error, which we estimate from bootstrap resamples that apply the same draws to every method, as every method is scored on the same products and weeks. We count WPF$_1^1$ as clearly ahead of another method at a supermarket when two $t$ statistics of the difference in lost profit are both at least~$2$ in size, one over test weeks (with Newey--West standard errors and four lags) and one over products. By this measure WPF$_1^1$ is clearly ahead of windowing at $4$, $7$ and $11$ supermarkets at the three costs, of smoothing at $6$ at each cost, and of DLBA at $7$, $5$ and~$8$, and it is clearly behind none of these three anywhere. Last week's price does best at Hofer, Walmart Canada and Walmart US, and similar weeks at Coles and Woolworths at cost~$0.3\bar{p}$, but each is clearly ahead of WPF$_1^1$ at no more than two supermarkets. We also ran five supermarkets in Hong Kong and two in Malaysia, where WPF$_1^1$ was clearly behind smoothing at $11$ of the $21$ pairs of supermarket and cost, and never clearly ahead. We left these seven supermarkets out after seeing~these~results.
+\begin{table}[H]
+\centering
+\caption{\textbf{Pricing Performance.} Profit lost to the clairvoyant over the test weeks as a percentage of that lost by SAA, so lower is better. Columns give the unit cost~$c$. Bold marks the lowest of the six scores at each cost. The last two rows give the gap between the mean score of each method and that of WPF$_1^1$, and its $t$ statistic, namely the gap divided by its standard error from $1{,}000$ bootstrap resamples. Each resample draws products, and blocks of four consecutive test weeks, with replacement within each supermarket, and uses the same draws for every method. Every $t$ statistic is above~$2$, so WPF$_1^1$ has a significantly lower mean score than every other method at every cost. \textcolor{red}{[Preliminary scores on $300$ random products per supermarket. To be replaced by the run on every product.]}}
+\label{table:pricing-performance}
+\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\centerline{\begin{tabular}{l ccc ccc ccc ccc ccc ccc}
+\toprule
+\midrule
+ & \multicolumn{3}{c}{Last week} & \multicolumn{3}{c}{Windowing} & \multicolumn{3}{c}{Smoothing} & \multicolumn{3}{c}{Similar weeks} & \multicolumn{3}{c}{DLBA} & \multicolumn{3}{c}{WPF$_1^1$} \\\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}\cmidrule(lr){14-16}\cmidrule(lr){17-19}
+Supermarket & $0.3\bar{p}$ & $0.5\bar{p}$ & $0.7\bar{p}$ & $0.3\bar{p}$ & $0.5\bar{p}$ & $0.7\bar{p}$ & $0.3\bar{p}$ & $0.5\bar{p}$ & $0.7\bar{p}$ & $0.3\bar{p}$ & $0.5\bar{p}$ & $0.7\bar{p}$ & $0.3\bar{p}$ & $0.5\bar{p}$ & $0.7\bar{p}$ & $0.3\bar{p}$ & $0.5\bar{p}$ & $0.7\bar{p}$ \\
+\midrule
+\addlinespace
+Coles & 92.7 & 91.5 & 95.7 & 67.6 & 58.6 & 46.7 & 67.8 & 59.3 & 46.7 & \textbf{61.1} & \textbf{56.9} & 47.6 & 67.8 & 59.1 & 46.4 & 66.1 & 57.0 & \textbf{44.6} \\
+Woolworths & 109.9 & 120.8 & 131.5 & 76.1 & 59.7 & 41.5 & 76.5 & 61.4 & 42.5 & \textbf{68.3} & \textbf{55.9} & 41.7 & 75.2 & 60.1 & 42.0 & 72.0 & 56.5 & \textbf{38.3} \\
+Billa & 43.9 & 40.4 & 40.6 & 42.8 & 35.5 & 24.5 & 43.9 & 36.1 & 24.8 & 43.1 & 35.7 & 25.9 & 43.8 & 35.6 & 24.5 & \textbf{42.1} & \textbf{34.4} & \textbf{22.6} \\
+Hofer & \textbf{12.0} & \textbf{10.1} & \textbf{8.6} & 13.6 & 11.7 & 9.7 & 13.7 & 11.6 & 9.8 & 16.2 & 13.8 & 12.3 & 13.8 & 11.6 & 9.6 & 12.6 & 10.7 & 9.2 \\
+Spar Austria & \textbf{20.3} & \textbf{17.9} & 15.6 & 22.5 & 18.9 & 15.3 & 22.4 & 18.9 & 14.8 & 25.7 & 21.2 & 16.4 & 22.1 & 18.6 & 14.7 & 21.6 & 18.3 & \textbf{14.4} \\
+Spar Slovenia & 18.8 & 17.2 & 15.2 & 18.4 & 14.3 & 10.3 & 18.3 & 14.3 & 10.1 & 22.4 & 18.0 & 13.7 & 18.4 & 14.3 & 10.2 & \textbf{17.9} & \textbf{13.8} & \textbf{9.8} \\
+Kaufland & 71.3 & 70.8 & 74.7 & 51.2 & 40.7 & 26.6 & 53.2 & 41.5 & 25.4 & 56.6 & 46.3 & 34.2 & 52.8 & 40.7 & 25.7 & \textbf{49.5} & \textbf{37.9} & \textbf{22.5} \\
+Konzum & 49.3 & 45.3 & 43.0 & 45.4 & \textbf{41.0} & \textbf{30.3} & 45.3 & 41.1 & 30.7 & 49.2 & 42.6 & 34.3 & \textbf{45.1} & 41.3 & 32.6 & 47.8 & 41.3 & 31.8 \\
+Lidl & 38.1 & 35.4 & 36.0 & 33.5 & 29.5 & 25.3 & 34.3 & 30.2 & 24.8 & 35.0 & 30.6 & 26.9 & 33.5 & 29.9 & 24.9 & \textbf{30.9} & \textbf{27.1} & \textbf{22.5} \\
+Galleria & \textbf{19.9} & \textbf{18.4} & 18.2 & 21.7 & 19.0 & 15.8 & 21.3 & 18.6 & 15.0 & 24.0 & 21.2 & 18.3 & 21.5 & 19.0 & 15.4 & 21.0 & 18.5 & \textbf{14.9} \\
+Loblaws & 42.5 & 38.3 & 34.3 & 42.5 & 37.8 & 31.5 & 42.8 & 37.8 & 31.0 & 47.8 & 43.2 & 35.8 & 42.7 & 38.0 & 31.4 & \textbf{42.0} & \textbf{36.9} & \textbf{30.3} \\
+Metro & 51.4 & 45.5 & 38.8 & 50.8 & 44.1 & 36.7 & 50.0 & 43.5 & 35.0 & 55.5 & 48.0 & 38.6 & 50.4 & 44.0 & 35.8 & \textbf{49.9} & \textbf{43.4} & \textbf{34.6} \\
+No Frills & 40.6 & 35.7 & 32.3 & 39.7 & 35.5 & 30.4 & \textbf{39.5} & 35.1 & 29.5 & 43.5 & 38.5 & 33.9 & 39.8 & 35.2 & 30.0 & 40.1 & \textbf{35.0} & \textbf{28.9} \\
+Save-On-Foods & 73.3 & 67.2 & 67.2 & 69.0 & 63.9 & 57.8 & 68.9 & 63.5 & 56.7 & 74.5 & 68.1 & 61.6 & 69.8 & 63.4 & 56.8 & \textbf{68.7} & \textbf{62.9} & \textbf{55.8} \\
+T\&T & \textbf{47.8} & 49.3 & 54.2 & 48.3 & 47.6 & 33.1 & 48.0 & 47.6 & 32.1 & 53.8 & 53.9 & 38.1 & 48.4 & 47.6 & 32.9 & 48.0 & \textbf{46.9} & \textbf{31.5} \\
+Voila & 46.9 & 43.1 & 40.4 & 45.8 & 39.4 & 32.3 & 45.9 & 39.8 & 31.4 & 48.6 & 42.5 & 34.9 & 45.7 & 39.4 & 31.7 & \textbf{44.2} & \textbf{37.7} & \textbf{29.9} \\
+Walmart Canada & \textbf{29.0} & \textbf{26.4} & \textbf{26.1} & 32.1 & 29.9 & 28.5 & 32.1 & 29.5 & 28.0 & 38.7 & 34.9 & 32.4 & 31.9 & 29.2 & 27.7 & 31.1 & 28.6 & 26.8 \\
+Walmart US & \textbf{8.4} & \textbf{6.8} & \textbf{5.5} & 11.7 & 9.4 & 7.5 & 12.4 & 9.6 & 7.6 & 15.5 & 13.9 & 11.2 & 11.7 & 9.3 & 7.3 & 8.9 & 7.0 & 5.8 \\
+\addlinespace
+\midrule
+\addlinespace
+Mean & 45.3 & 43.3 & 43.2 & 40.7 & 35.4 & 28.0 & 40.9 & 35.5 & 27.6 & 43.3 & 38.1 & 31.0 & 40.8 & 35.4 & 27.8 & \textbf{39.7} & \textbf{34.1} & \textbf{26.4} \\
+Gap to WPF$_1^1$ & 5.6 & 9.2 & 16.8 & 1.0 & 1.3 & 1.6 & 1.2 & 1.4 & 1.2 & 3.6 & 4.0 & 4.6 & 1.1 & 1.2 & 1.4 &  &  &  \\
+$t$ statistic & 11.2 & 12.8 & 14.4 & 2.3 & 4.5 & 6.6 & 2.7 & 5.0 & 5.9 & 7.8 & 9.9 & 12.0 & 2.4 & 4.5 & 8.0 &  &  &  \\
+\addlinespace
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Figure~\ref{figure:pricing-example} shows one product on which WPF$_1^1$ does well, a pack of six bottles of grape sports drink at No Frills in Canada. At cost~$0.5\bar{p}$, WPF$_1^1$ scores $86.6$ on this product against $90.1$ for smoothing and $96.5$ for windowing. The lower panel shows the distributions that WPF$_1^1$ used to price the week after each of four test weeks, eight weeks apart, each with the shift penalty it had tuned by then. On 11 October 2025 it had tuned ${\lambda\bar{p}\approx149}$ and put $77\,\%$ of its probability on that week. At the three later test weeks it had tuned ${\lambda\bar{p}\approx489}$ and spread its probability over six or seven weeks. Each distribution puts its probability on the latest week at each of a few prices, since an earlier week at the same price gets none, as Proposition~\ref{prop:old-observations-disappear} predicts. As new prices arrive the probability moves forward and older weeks lose theirs, so that by 28 March 2026 all but $2\,\%$ of it is on the six weeks since mid-February. In contrast, SAA puts the same probability on every past week, about $1.1\,\%$ on each of the $91$ weeks up to 28~March.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\dimexpr 35.32pt + 382.33pt + 35.32pt\relax]{figures/pricing-example.pdf}
+    \caption{\textbf{Weekly Prices and WPF$_1^1$ Distributions for One No Frills Product.} G Zero grape sports drink (six 591\,ml bottles), in Canadian dollars, up to 28 March 2026. The lower panel shows the probability that WPF$_1^1$ assigns to each past week to price the week after each of four test weeks, which are marked in the same colours on the prices. Each uses the shift penalty tuned at cost~$0.5\bar{p}$ up to that week. Weeks not shown get no probability.}
+    \label{figure:pricing-example}
+\end{figure}

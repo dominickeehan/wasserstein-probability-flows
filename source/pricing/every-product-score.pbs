@@ -1,0 +1,14 @@
+#!/bin/bash
+#PBS -N every_product_score
+#PBS -l select=1:ncpus=1:mem=16gb
+#PBS -l walltime=01:00:00
+
+# Scores of every supermarket once every subjob of every-product.pbs has finished. Submit with
+# qsub -W depend=afterok:ARRAY_ID source/pricing/every-product-score.pbs, where ARRAY_ID is the id qsub
+# gave the array (such as 1234567[]).
+
+module load tools/prod
+module load Julia/1.11.6-linux-x86_64
+
+cd "$HOME/wasserstein-probability-flows" || exit 1
+julia --startup-file=no source/pricing/every-product-score.jl > temp/bidding/out/every-product-score.txt

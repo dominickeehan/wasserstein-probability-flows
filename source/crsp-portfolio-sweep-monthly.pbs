@@ -1,0 +1,24 @@
+#!/bin/bash
+#PBS -N crsp_portfolio_monthly
+#PBS -J 0-23
+#PBS -l select=1:ncpus=8:mem=16gb
+#PBS -l walltime=12:00:00
+
+# One subjob per pool and share of the pool, with every seed of a sample (jobs("monthly") in
+# crsp-portfolio-functions.jl), so subjobs 0, 6, 12 and 18 are the whole pools. Each takes about 0.3 to
+# 5 hours on 8 cores, the longest being 20 seeds of the largest 1,500 of 2000. Subjobs skip seeds
+# already done, so the array can be submitted again.
+
+module load tools/prod
+module load Julia/1.11.6-linux-x86_64
+module load Gurobi
+
+cd "$HOME/wasserstein-probability-flows" || exit 1
+mkdir -p temp/crsp-results
+
+export JULIA_CPU_TARGET="${JULIA_CPU_TARGET:-generic}"
+# The linear algebra libraries get one thread, as the workers already solve in parallel.
+export OPENBLAS_NUM_THREADS=1
+export OMP_NUM_THREADS=1
+
+julia --startup-file=no --project=. --threads="$NCPUS" source/crsp-portfolio-sweep.jl monthly "$PBS_ARRAY_INDEX"
