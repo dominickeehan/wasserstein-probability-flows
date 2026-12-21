@@ -1,0 +1,52 @@
+== data to May-24, tuning window 0 months (0 = all)
+VAR(1)              100.0 
+VAR(1) smoothing    100.6 
+VAR(1) WPF11        100.0 
+VAR(1) WPF22         97.4 
+VAR(2)               94.2 
+no change            83.3*
+VAR(1) WPF11   vs VAR(1)              +0.0% t +0.6 1/7    
+VAR(1) WPF11   vs VAR(1) smoothing    -0.6% t -0.3 4/7    
+VAR(1) WPF11   vs no change           +20.1% t +2.1 2/7   
+VAR(1) WPF22   vs VAR(1)              -2.6% t -3.5 6/7    
+VAR(1) WPF22   vs VAR(1) smoothing    -3.2% t -1.6 6/7    
+VAR(1) WPF22   vs no change           +17.0% t +1.9 2/7   
+== data to May-24, tuning window 36 months (0 = all)
+VAR(1)              100.0 
+VAR(1) smoothing    100.4 
+VAR(1) WPF11         91.8 
+VAR(1) WPF22        108.1 
+VAR(2)               94.2 
+no change            83.3*
+VAR(1) WPF11   vs VAR(1)              -8.2% t -2.1 5/7    
+VAR(1) WPF11   vs VAR(1) smoothing    -8.5% t -1.8 5/7    
+VAR(1) WPF11   vs no change           +10.2% t +1.0 2/7   
+VAR(1) WPF22   vs VAR(1)              +8.1% t +2.1 2/7    
+VAR(1) WPF22   vs VAR(1) smoothing    +7.7% t +1.6 3/7    
+VAR(1) WPF22   vs no change           +29.8% t +2.4 2/7   
+== data to May-26, tuning window 0 months (0 = all)
+VAR(1)              100.0 
+VAR(1) smoothing     99.5 
+VAR(1) WPF11        101.0 
+VAR(1) WPF22         98.3 
+VAR(2)               96.4 
+no change            87.8*
+VAR(1) WPF11   vs VAR(1)              +1.0% t +1.0 1/8    
+VAR(1) WPF11   vs VAR(1) smoothing    +1.5% t +0.8 4/8    
+VAR(1) WPF11   vs no change           +15.0% t +1.7 3/8   
+VAR(1) WPF22   vs VAR(1)              -1.7% t -1.0 6/8    
+VAR(1) WPF22   vs VAR(1) smoothing    -1.2% t -0.6 5/8    
+VAR(1) WPF22   vs no change           +12.0% t +1.6 2/8   
+== data to May-26, tuning window 36 months (0 = all)
+VAR(1)              100.0 
+VAR(1) smoothing     99.9 
+VAR(1) WPF11         95.1 
+VAR(1) WPF22        109.8 
+VAR(2)               96.4 
+no change            87.8*
+VAR(1) WPF11   vs VAR(1)              -4.9% t -1.0 5/8    
+VAR(1) WPF11   vs VAR(1) smoothing    -4.8% t -0.9 5/8    
+VAR(1) WPF11   vs no change           +8.3% t +1.0 2/8    
+VAR(1) WPF22   vs VAR(1)              +9.8% t +3.1 1/8    
+VAR(1) WPF22   vs VAR(1) smoothing    +9.9% t +2.5 2/8    
+VAR(1) WPF22   vs no change           +25.1% t +2.2 2/8   

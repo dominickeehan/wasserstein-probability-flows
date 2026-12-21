@@ -1,0 +1,32 @@
+378 auctions Sept-10 1 to May-26 2, tuning from Aug-14 2, tests from Jul-18 2; in 104 s
+
+GDT fortnightly, root mean squared error in $/t at the horizon, plain VAR(1) = 100, * best
+months ahead               1       6      12      18      24      30      36
+VAR(1)                100.0   100.0*  100.0   100.0   100.0   100.0   100.0 
+VAR(1) windowing      100.7   104.6   104.6   111.5    93.4    85.3    83.8 
+VAR(1) smoothing       99.3   100.1   100.0   100.0   100.0   100.0   100.0 
+VAR(1) WPF11          101.8   103.6    92.6*   92.1    91.4*   82.1*   91.4 
+VAR(1) WPF22           99.3   104.1   104.0   106.8   104.4   105.2   100.3 
+VAR(2)                 97.8   105.5   107.0   102.4   102.1   102.8   103.4 
+VAR(2) windowing       99.0   112.0   109.9   104.7    94.6    87.8    89.3 
+VAR(2) smoothing       96.3*  105.0   107.0   102.4   102.1   102.8   103.4 
+VAR(2) WPF11           97.9   104.0    95.9    90.9*   93.0    95.6    94.4 
+VAR(2) WPF22           97.2   100.3   100.3    96.7    95.0    98.6    97.0 
+no change              96.4   104.3   103.4   106.3    95.7    90.0    77.9*
+
+best WPF method against the best other method, paired t (above 2: WPF significantly better):
+   1 months: VAR(2) WPF22    97.2 against VAR(2) smoothing    96.3   t -1.31
+   6 months: VAR(2) WPF22   100.3 against VAR(1)             100.0   t -0.28
+  12 months: VAR(1) WPF11    92.6 against VAR(1)             100.0   t +2.13
+  18 months: VAR(2) WPF11    90.9 against VAR(1)             100.0   t +6.08
+  24 months: VAR(1) WPF11    91.4 against VAR(1) windowing    93.4   t +0.66
+  30 months: VAR(1) WPF11    82.1 against VAR(1) windowing    85.3   t +1.12
+  36 months: VAR(1) WPF11    91.4 against no change           77.9   t -4.10
+
+forecasts per horizon: 1 months 187, 6 months 177, 12 months 165, 18 months 153, 24 months 141, 30 months 129, 36 months 117; seasons 2018 to 2025
+
+picked λ at the test forecasts by horizon: median, and share at the bottom or top of the 30 values (or at 0 or ∞)
+  VAR(1) WPF11   1: 117, bottom 0% top 0% 0 0% ∞ 44%; 6: Inf, bottom 0% top 0% 0 0% ∞ 73%; 12: 149, bottom 0% top 0% 0 0% ∞ 5%; 18: 149, bottom 0% top 0% 0 0% ∞ 5%; 24: 149, bottom 0% top 0% 0 0% ∞ 2%; 30: 149, bottom 0% top 0% 0 0% ∞ 12%; 36: 240, bottom 0% top 0% 0 0% ∞ 0%
+  VAR(1) WPF22   1: 1.17e+05, bottom 0% top 0% 0 0% ∞ 0%; 6: 1.61e+05, bottom 0% top 0% 0 0% ∞ 0%; 12: 1e+05, bottom 75% top 0% 0 0% ∞ 0%; 18: 1e+05, bottom 82% top 0% 0 0% ∞ 0%; 24: 1e+05, bottom 100% top 0% 0 0% ∞ 0%; 30: 1e+05, bottom 100% top 0% 0 0% ∞ 0%; 36: 1e+05, bottom 100% top 0% 0 0% ∞ 0%
+  VAR(2) WPF11   1: Inf, bottom 0% top 5% 0 0% ∞ 81%; 6: 174, bottom 0% top 0% 0 0% ∞ 0%; 12: 174, bottom 0% top 0% 0 0% ∞ 0%; 18: 204, bottom 0% top 0% 0 0% ∞ 0%; 24: 204, bottom 0% top 0% 0 0% ∞ 0%; 30: 204, bottom 0% top 0% 0 0% ∞ 0%; 36: 204, bottom 0% top 0% 0 0% ∞ 0%
+  VAR(2) WPF22   1: 4.18e+04, bottom 0% top 0% 0 0% ∞ 0%; 6: 4.18e+04, bottom 0% top 0% 0 0% ∞ 0%; 12: 4.18e+04, bottom 0% top 0% 0 0% ∞ 0%; 18: 4.89e+04, bottom 0% top 0% 0 0% ∞ 0%; 24: 3.04e+04, bottom 0% top 0% 0 0% ∞ 0%; 30: 3.04e+04, bottom 0% top 0% 0 0% ∞ 0%; 36: 3.04e+04, bottom 0% top 0% 0 0% ∞ 0%

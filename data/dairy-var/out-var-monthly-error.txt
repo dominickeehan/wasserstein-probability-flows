@@ -1,0 +1,26 @@
+192 months Jun-10 to May-26, tests from Jun-18; effective pairs at the first test (of 96) at the largest finite λ: WPF11 96, WPF22 96
+in 6 s
+
+monthly GDT, squared error of the mean log price path over months 1 to L, summed over products; plain VAR(1) = 100, * best
+months ahead             1       2       3       4       5       6
+VAR(1)              100.0   100.0   100.0   100.0   100.0   100.0 
+VAR(1) windowing    100.6    99.9   100.0   101.2   103.7   106.3 
+VAR(1) smoothing     99.5    99.7   100.0   100.1   100.0   100.0 
+VAR(1) WPF11        101.0   101.4   102.6   104.4   114.5   109.7 
+VAR(1) WPF22         98.3    98.5    99.1    99.6    99.9    99.6 
+VAR(2)               96.4    99.9   102.4   105.1   107.1   108.1 
+no change            87.8*   87.6*   88.5*   90.6*   92.6*   94.4*
+
+VAR(1) WPF11   vs VAR(1)              +1.0% t +1.0 1/8      +1.4% t +0.2 4/8      +2.6% t +0.3 4/8      +4.4% t +0.5 3/8      +14.5% t +1.6 2/8     +9.7% t +1.5 3/8    
+VAR(1) WPF11   vs VAR(1) smoothing    +1.5% t +0.8 4/8      +1.7% t +0.3 4/8      +2.6% t +0.3 4/8      +4.3% t +0.5 3/8      +14.5% t +1.6 2/8     +9.7% t +1.5 3/8    
+VAR(1) WPF11   vs no change           +15.0% t +1.7 3/8     +15.7% t +1.1 3/8     +15.9% t +0.9 3/8     +15.2% t +0.9 3/8     +23.7% t +1.1 3/8     +16.2% t +0.8 3/8   
+VAR(1) WPF22   vs VAR(1)              -1.7% t -1.0 6/8      -1.5% t -0.7 6/8      -0.9% t -0.3 6/8      -0.4% t +0.0 6/8      -0.1% t +0.2 5/8      -0.4% t +0.1 4/8    
+VAR(1) WPF22   vs VAR(1) smoothing    -1.2% t -0.6 5/8      -1.1% t -0.7 6/8      -1.0% t -0.4 6/8      -0.5% t +0.0 6/8      -0.1% t +0.2 5/8      -0.4% t +0.1 4/8    
+VAR(1) WPF22   vs no change           +12.0% t +1.6 2/8     +12.4% t +1.3 3/8     +11.9% t +1.1 3/8     +9.9% t +0.9 3/8      +8.0% t +0.7 3/8      +5.5% t +0.4 4/8    
+
+forecasts: 1 months 95, 2 months 94, 3 months 93, 4 months 92, 5 months 91, 6 months 90
+best fixed value over the tests in hindsight, plain VAR(1) = 100
+Windowing    98.8 (134)   98.3 (134)   97.6 (134)   97.3 (134)   96.9 (134)   96.7 (134)
+Smoothing    95.1 (0.0281)   95.7 (0.0174)   96.3 (0.0137)   97.2 (0.0108)   97.7 (0.0108)   98.0 (0.00853)
+WPF11       100.0 (Inf)  100.0 (57.4)   99.4 (57.4)   99.1 (57.4)   99.2 (92.4)   97.7 (92.4)
+WPF22        98.2 (3.04e+04)   97.9 (3.04e+04)   97.7 (3.04e+04)   97.9 (3.04e+04)   98.2 (3.04e+04)   98.3 (6.72e+04)

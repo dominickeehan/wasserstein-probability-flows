@@ -1,0 +1,26 @@
+378 auctions Sept-10 1 to May-26 2, tuning from Aug-14 2, tests from Jul-18 2; in 101 s
+
+GDT fortnightly, root mean squared error in $/t at the horizon, plain VAR(1) = 100, * best
+months ahead               1       6      12      18      24      30      36
+VAR(1)                100.0   100.0   100.0   100.0   100.0   100.0   100.0 
+VAR(1) windowing      100.7   104.6   104.6   111.5    93.4    85.3*   83.8 
+VAR(1) smoothing       99.3   100.1   100.0   100.0   100.0   100.0   100.0 
+VAR(1) WPF11          100.7   104.1    98.4   105.1    93.4    87.8    98.3 
+VAR(1) WPF22          100.2   107.8   109.8   115.7   112.8   109.9   103.9 
+VAR(2)                 97.8   105.5   107.0   102.4   102.1   102.8   103.4 
+VAR(2) windowing       99.0   112.0   109.9   104.7    94.6    87.8    89.3 
+VAR(2) smoothing       96.3   105.0   107.0   102.4   102.1   102.8   103.4 
+VAR(2) WPF11           97.9   102.8    95.3*   99.8    92.9*   95.1    94.7 
+VAR(2) WPF22           95.8*   99.8*   99.7    96.5*   94.6    95.1    95.0 
+no change              96.4   104.3   103.4   106.3    95.7    90.0    77.9*
+
+best WPF method against the best other method, paired t (above 2: WPF significantly better):
+   1 months: VAR(2) WPF22    95.8 against VAR(2) smoothing    96.3   t +0.73
+   6 months: VAR(2) WPF22    99.8 against VAR(1)             100.0   t +0.20
+  12 months: VAR(2) WPF11    95.3 against VAR(1)             100.0   t +1.92
+  18 months: VAR(2) WPF22    96.5 against VAR(1)             100.0   t +5.25
+  24 months: VAR(2) WPF11    92.9 against VAR(1) windowing    93.4   t +0.16
+  30 months: VAR(1) WPF11    87.8 against VAR(1) windowing    85.3   t -0.56
+  36 months: VAR(2) WPF11    94.7 against no change           77.9   t -5.97
+
+forecasts per horizon: 1 months 187, 6 months 177, 12 months 165, 18 months 153, 24 months 141, 30 months 129, 36 months 117; seasons 2018 to 2025

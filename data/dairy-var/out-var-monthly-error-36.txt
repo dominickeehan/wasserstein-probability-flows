@@ -1,0 +1,37 @@
+== tuning window 0 months (0 = all since tuning began)
+192 months Jun-10 to May-26, tests from Jun-18; effective pairs at the first test (of 96) at the largest finite λ: WPF11 96, WPF22 96
+monthly GDT, squared L2 norm of the error in the mean log prices path over months 1 to L; plain VAR(1) = 100, * best
+months ahead            36
+VAR(1)              100.0 
+VAR(1) windowing    111.8 
+VAR(1) smoothing    100.2 
+VAR(1) WPF11         98.7*
+VAR(1) WPF22        120.4 
+VAR(2)              102.2 
+no change           101.6 
+VAR(1) WPF11   vs VAR(1)              -1.3% t -0.1 3/6    
+VAR(1) WPF11   vs VAR(1) smoothing    -1.4% t -0.2 3/6    
+VAR(1) WPF11   vs no change           -2.9% t +0.4 3/6    
+VAR(1) WPF22   vs VAR(1)              +20.4% t +0.8 3/6   
+VAR(1) WPF22   vs VAR(1) smoothing    +20.2% t +0.8 3/6   
+VAR(1) WPF22   vs no change           +18.5% t +1.5 2/6   
+forecasts: 36 months 60
+== tuning window 36 months (0 = all since tuning began)
+192 months Jun-10 to May-26, tests from Jun-18; effective pairs at the first test (of 96) at the largest finite λ: WPF11 96, WPF22 96
+monthly GDT, squared L2 norm of the error in the mean log prices path over months 1 to L; plain VAR(1) = 100, * best
+months ahead            36
+VAR(1)              100.0 
+VAR(1) windowing    111.8 
+VAR(1) smoothing    100.2 
+VAR(1) WPF11         99.0*
+VAR(1) WPF22        126.4 
+VAR(2)              102.2 
+no change           101.6 
+VAR(1) WPF11   vs VAR(1)              -1.0% t -0.0 3/6    
+VAR(1) WPF11   vs VAR(1) smoothing    -1.1% t -0.1 3/6    
+VAR(1) WPF11   vs no change           -2.6% t +0.4 3/6    
+VAR(1) WPF22   vs VAR(1)              +26.4% t +1.1 2/6   
+VAR(1) WPF22   vs VAR(1) smoothing    +26.2% t +1.1 2/6   
+VAR(1) WPF22   vs no change           +24.3% t +1.8 1/6   
+forecasts: 36 months 60
+hindsight best fixed value, plain VAR(1) = 100:  Windowing 94.8 (112)  Smoothing 99.4 (0.0053)  WPF11 99.6 (240)  WPF22 96.7 (6.72e+04)

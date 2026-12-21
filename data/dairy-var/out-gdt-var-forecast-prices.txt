@@ -1,0 +1,41 @@
+378 auctions Sept-10 1 to May-26 2, tuning from Aug-14 2, tests from Jul-18 2; in 88 s
+
+GDT fortnightly, VARs on prices, root mean squared error in $/t at the horizon, plain VAR(1) = 100, * best
+months ahead               1       6      12      18      24      30      36
+VAR(1)                100.0   100.0   100.0   100.0   100.0   100.0   100.0 
+VAR(1) windowing      100.4   103.7   103.6   105.5   100.1    89.0*   91.7 
+VAR(1) smoothing       99.1   100.0   100.0   100.0   100.0   100.0   100.0 
+VAR(1) WPF11          100.0   101.8    99.4    89.4    98.1    98.2   101.0 
+VAR(1) WPF22          100.2   103.7   103.7   102.8    98.9    99.5    98.3 
+VAR(2)                 96.3   103.2   105.0   100.9   102.5   103.4   104.7 
+VAR(2) windowing       97.3   107.4   104.5   100.1   103.3   103.7   102.3 
+VAR(2) smoothing       96.3   103.5   105.0   100.9   102.5   103.4   104.8 
+VAR(2) WPF11           96.6   100.0*   95.8    82.7*   88.3*   92.5    96.1 
+VAR(2) WPF22           96.3   100.2    95.0*   95.2    94.8    99.4   100.2 
+no change              96.1*  103.6   103.5   106.2    96.6    91.4    79.7*
+
+best WPF method against the best other method, paired t (above 2: WPF significantly better):
+   1 months: VAR(2) WPF22    96.3 against no change           96.1   t -0.08
+   6 months: VAR(2) WPF11   100.0 against VAR(1)             100.0   t +0.02
+  12 months: VAR(2) WPF22    95.0 against VAR(1)             100.0   t +4.69
+  18 months: VAR(2) WPF11    82.7 against VAR(1)             100.0   t +7.29
+  24 months: VAR(2) WPF11    88.3 against no change           96.6   t +3.62
+  30 months: VAR(2) WPF11    92.5 against VAR(1) windowing    89.0   t -1.83
+  36 months: VAR(2) WPF11    96.1 against no change           79.7   t -7.26
+
+VAR(1) WPF11 against the best other method, paired t (above 2: WPF11 significantly better):
+   1 months: VAR(1) WPF11   100.0 against no change           96.1   t -2.42
+   6 months: VAR(1) WPF11   101.8 against VAR(1)             100.0   t -1.99
+  12 months: VAR(1) WPF11    99.4 against VAR(1)             100.0   t +0.57
+  18 months: VAR(1) WPF11    89.4 against VAR(1)             100.0   t +5.00
+  24 months: VAR(1) WPF11    98.1 against no change           96.6   t -0.70
+  30 months: VAR(1) WPF11    98.2 against VAR(1) windowing    89.0   t -3.98
+  36 months: VAR(1) WPF11   101.0 against no change           79.7   t -6.96
+
+forecasts per horizon: 1 months 187, 6 months 177, 12 months 165, 18 months 153, 24 months 141, 30 months 129, 36 months 117; seasons 2018 to 2025
+
+picked λ at the test forecasts by horizon: median, and share at the bottom or top of the 30 values (or at 0 or ∞)
+  VAR(1) WPF11   1: 788, bottom 0% top 35% 0 0% ∞ 0%; 6: 304, bottom 0% top 0% 0 0% ∞ 0%; 12: 304, bottom 0% top 0% 0 0% ∞ 0%; 18: 45.2, bottom 0% top 0% 0 0% ∞ 0%; 24: 28.1, bottom 0% top 0% 0 0% ∞ 0%; 30: 28.1, bottom 0% top 0% 0 0% ∞ 0%; 36: 28.1, bottom 0% top 0% 0 0% ∞ 0%
+  VAR(1) WPF22   1: 1.89e+04, bottom 0% top 0% 0 0% ∞ 0%; 6: 1.89e+04, bottom 0% top 0% 0 0% ∞ 0%; 12: 1e+04, bottom 51% top 0% 0 0% ∞ 0%; 18: 1e+04, bottom 89% top 0% 0 0% ∞ 0%; 24: 1e+04, bottom 100% top 0% 0 0% ∞ 0%; 30: 1e+04, bottom 87% top 0% 0 0% ∞ 0%; 36: 1e+04, bottom 73% top 0% 0 0% ∞ 0%
+  VAR(2) WPF11   1: 281, bottom 0% top 0% 0 0% ∞ 0%; 6: 92.4, bottom 0% top 0% 0 0% ∞ 0%; 12: 35.6, bottom 0% top 0% 0 0% ∞ 0%; 18: 35.6, bottom 0% top 0% 0 0% ∞ 0%; 24: 25.9, bottom 0% top 0% 0 0% ∞ 0%; 30: 25.9, bottom 0% top 0% 0 0% ∞ 0%; 36: 25.9, bottom 0% top 0% 0 0% ∞ 0%
+  VAR(2) WPF22   1: 1.08e+04, bottom 0% top 0% 0 0% ∞ 0%; 6: 1.08e+04, bottom 0% top 0% 0 0% ∞ 0%; 12: 5.74e+03, bottom 0% top 0% 0 0% ∞ 0%; 18: 4.89e+03, bottom 0% top 0% 0 0% ∞ 0%; 24: 4.89e+03, bottom 0% top 0% 0 0% ∞ 0%; 30: 4.89e+03, bottom 0% top 0% 0 0% ∞ 0%; 36: 4.89e+03, bottom 0% top 0% 0 0% ∞ 0%

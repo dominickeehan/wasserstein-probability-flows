@@ -1,0 +1,72 @@
+== fortnightly, $/t, path, 3-year tuning window (72 auctions)
+
+fortnightly GDT, squared L2 norm of the error in the mean prices ($/t, fitted on logs) path over steps 1 to L; plain VAR(1) = 100, * best
+auctions ahead           1       2       4       6      12      24      48      72
+VAR(1)              100.0   100.0   100.0   100.0   100.0   100.0   100.0   100.0 
+VAR(1) windowing    102.6   102.5   104.7   105.4   106.3   100.8   115.0    91.8 
+VAR(1) smoothing    100.5   103.4   105.4   107.4   100.7   101.0   100.0   100.0 
+VAR(1) WPF11        100.1   100.7   102.5   104.6   108.9   107.5    91.1*  100.8 
+VAR(1) WPF22        100.7   103.5   113.3   115.5   105.9   106.1   137.4   165.2 
+VAR(2)               92.9*   95.3   101.2   104.9   111.4   117.5   109.4   105.5 
+no change            92.9    91.9*   92.0*   92.5*   98.7*   99.7*   98.9    86.6*
+
+VAR(1) WPF11   vs VAR(1)              +0.1% t +0.1 3/8      +0.7% t +0.2 2/8      +2.5% t +0.4 2/8      +4.6% t +0.6 2/8      +8.9% t +0.6 3/8      +7.5% t +0.5 5/8      -8.9% t +0.6 2/7      +0.8% t -0.4 5/6    
+VAR(1) WPF11   vs no change           +7.7% t +1.2 4/8      +9.6% t +1.4 3/8      +11.5% t +1.3 4/8     +13.1% t +1.2 4/8     +10.3% t +0.5 4/8     +7.8% t +0.1 5/8      -7.8% t +0.7 4/7      +16.4% t +1.4 2/6   
+VAR(1) WPF22   vs VAR(1)              +0.7% t +0.3 2/8      +3.5% t +0.9 3/8      +13.3% t +2.1 2/8     +15.5% t +1.5 4/8     +5.9% t +1.9 1/8      +6.1% t +1.1 2/8      +37.4% t +1.1 0/7     +65.2% t +1.9 0/6   
+VAR(1) WPF22   vs no change           +8.4% t +1.4 3/8      +12.6% t +1.7 3/8     +23.2% t +2.4 2/8     +24.9% t +1.7 2/8     +7.3% t +0.5 3/8      +6.4% t -0.3 4/8      +38.9% t +1.5 2/7     +90.7% t +2.5 0/6   
+
+forecasts: 1 steps 188, 2 steps 187, 4 steps 185, 6 steps 183, 12 steps 177, 24 steps 165, 48 steps 141, 72 steps 117
+== fortnightly, $/t, error at the end only, all past
+
+fortnightly GDT, squared L2 norm of the error in the mean prices ($/t, fitted on logs) at step L only; plain VAR(1) = 100, * best
+auctions ahead          12      24      48      72
+VAR(1)              100.0*  100.0   100.0   100.0 
+VAR(1) windowing    108.3   107.9    82.7    67.5 
+VAR(1) smoothing    100.7   100.0   100.0   100.0 
+VAR(1) WPF11        102.9    79.7*   78.7*   96.3 
+VAR(1) WPF22        107.4   104.8   145.4   171.4 
+VAR(2)              115.3   117.6   105.8   107.3 
+no change           104.2   100.7    83.6    54.1*
+
+VAR(1) WPF11   vs VAR(1)              +2.9% t +0.9 1/8      -20.3% t -0.7 4/8     -21.3% t +0.0 4/7     -3.7% t -0.6 3/6    
+VAR(1) WPF11   vs no change           -1.3% t -0.2 5/8      -20.8% t -1.7 6/8     -5.9% t +0.5 4/7      +78.1% t +2.2 0/6   
+VAR(1) WPF22   vs VAR(1)              +7.4% t +1.4 2/8      +4.8% t +1.1 2/8      +45.4% t +1.5 2/7     +71.4% t +1.5 2/6   
+VAR(1) WPF22   vs no change           +3.1% t +0.0 3/8      +4.0% t -0.3 5/8      +73.9% t +1.7 2/7     +217.1% t +1.9 0/6  
+
+forecasts: 12 steps 177, 24 steps 165, 48 steps 141, 72 steps 117
+== monthly, $/t, path, all past
+
+monthly GDT, squared L2 norm of the error in the mean prices ($/t, fitted on logs) path over steps 1 to L; plain VAR(1) = 100, * best
+months ahead            24      36
+VAR(1)              100.0   100.0 
+VAR(1) windowing     99.9   105.1 
+VAR(1) smoothing    100.0   100.0 
+VAR(1) WPF11         98.7   106.1 
+VAR(1) WPF22        105.6   116.0 
+VAR(2)              105.3   103.3 
+no change            93.9*   85.6*
+
+VAR(1) WPF11   vs VAR(1)              -1.3% t +0.2 2/7      +6.1% t +3.5 1/6    
+VAR(1) WPF11   vs no change           +5.1% t +0.8 2/7      +24.0% t +2.1 1/6   
+VAR(1) WPF22   vs VAR(1)              +5.6% t +0.2 5/7      +16.0% t +0.6 2/6   
+VAR(1) WPF22   vs no change           +12.5% t +1.3 1/7     +35.6% t +2.2 1/6   
+
+forecasts: 24 steps 72, 36 steps 60
+== monthly, $/t, end only, all past
+
+monthly GDT, squared L2 norm of the error in the mean prices ($/t, fitted on logs) at step L only; plain VAR(1) = 100, * best
+months ahead            24      36
+VAR(1)              100.0   100.0 
+VAR(1) windowing     87.2    98.2 
+VAR(1) smoothing    100.0   100.0 
+VAR(1) WPF11        107.1   113.3 
+VAR(1) WPF22        104.3   106.9 
+VAR(2)              102.8    99.5 
+no change            82.4*   52.9*
+
+VAR(1) WPF11   vs VAR(1)              +7.1% t +2.0 1/7      +13.3% t +3.7 0/6   
+VAR(1) WPF11   vs no change           +30.0% t +1.3 4/7     +114.3% t +3.4 0/6  
+VAR(1) WPF22   vs VAR(1)              +4.3% t +0.5 2/7      +6.9% t +0.2 3/6    
+VAR(1) WPF22   vs no change           +26.6% t +2.0 1/7     +102.1% t +1.9 0/6  
+
+forecasts: 24 steps 72, 36 steps 60
