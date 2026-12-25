@@ -368,3 +368,88 @@ function interior_point_WPF_path(D, λs; θ = 1e-8, near = 0.01, far = 0.03, tol
 
         return flows
 end
+
+# Flows e into the sink for one λ and every history length in lengths, which are consecutive. This is
+# faster than interior_point_WPF_path when a parameter is tuned over many consecutive periods. Each
+# length starts from the pairs of the last length and the pairs of low cost into its new observation,
+# so most solves need no pairs added. D holds the distances of the longest history. Pairs are
+# added and left out as in interior_point_WPF_path.
+function interior_point_WPF_rolling(D, λ, lengths; θ = 1e-8, near = 0.01, far = 0.03, tolerance = 1e-10, ρ = 1e-10)
+
+        longest = last(lengths)
+        flows = [zeros(T) for T in lengths]
+
+        # Start from each observation with the next.
+        I, J = collect(1:(first(lengths) - 1)), collect(2:first(lengths))
+        listed = falses(longest, longest)
+        for t in 1:(first(lengths) - 1); listed[t, t + 1] = true; end
+        largest_distance = maximum(view(D, 1:first(lengths), 1:first(lengths)))
+        lowest_in, lowest_out, from, to = zeros(longest), zeros(longest), zeros(Int, longest), zeros(Int, longest)
+        last_y = zeros(0)
+        for (index, T) in enumerate(lengths)
+
+                # Pairs into the new observation T within near of the cheapest at the duals of the last length.
+                if index > 1
+                        largest_distance = max(largest_distance, maximum(view(D, 1:(T - 1), T)))
+                        cheapest = Inf
+                        for i in 1:(T - 1); cheapest = min(cheapest, λ * D[i, T] + last_y[T - 1 + i]); end
+                        for i in 1:(T - 1)
+                                if i == T - 1 || λ * D[i, T] + last_y[T - 1 + i] < cheapest - near * last_y[end]; listed[i, T] = true; push!(I, i); push!(J, T); end
+                        end
+                end
+
+                cost_scale = 1 + λ * largest_distance
+                while true
+
+                        order = sortperm((I .- 1) .* T .+ J)
+                        I, J = I[order], J[order]
+                        d = pair_entries(D, I, J)
+
+                        # Same retries as interior_point_WPF_path.
+                        converged, s, e, G, y, zG = interior_point_WPF_on_pairs(d, I, J, T, λ, cost_scale; tolerance = tolerance, ρ = ρ)
+                        if !converged; converged, s, e, G, y, zG = interior_point_WPF_on_pairs(d, I, J, T, λ, cost_scale; tolerance = tolerance, ρ = 100ρ); end
+                        if !converged; flows[index] = interior_point_WPF(D[1:T, 1:T], λ; tolerance = tolerance, ρ = ρ)[2]; last_y = y; break; end
+
+                        # Pairs left out by reduced cost, as in interior_point_WPF_path.
+                        source_dual = -y[2T + 1]
+                        below_zero, below_near = 0, 0
+                        fill!(lowest_in, 0.0); fill!(lowest_out, 0.0); fill!(from, 0); fill!(to, 0)
+                        @inbounds for j in 2:T, i in 1:(j - 1)
+                                reduced_cost = λ * D[i, j] - y[j] + y[T + i]
+                                if reduced_cost < near * source_dual && !listed[i, j]
+                                        below_near += 1
+                                        if reduced_cost < θ * cost_scale
+                                                below_zero += 1
+                                                if reduced_cost < lowest_in[j]; lowest_in[j] = reduced_cost; from[j] = i; end
+                                                if reduced_cost < lowest_out[i]; lowest_out[i] = reduced_cost; to[i] = j; end
+                                        end
+                                end
+                        end
+                        if below_zero == 0 || (below_near > 2T && all(iszero, from))
+                                flows[index] = e
+                                last_y = y
+                                for k in eachindex(I); if zG[k] > far * source_dual; listed[I[k], J[k]] = false; end; end
+                                kept = pair_entries(listed, I, J)
+                                I, J = I[kept], J[kept]
+                                break
+                        end
+
+                        # Add pairs as in interior_point_WPF_path.
+                        if below_near <= 2T
+                                @inbounds for j in 2:T, i in 1:(j - 1)
+                                        if !listed[i, j] && λ * D[i, j] - y[j] + y[T + i] < near * source_dual; listed[i, j] = true; push!(I, i); push!(J, j); end
+                                end
+                        else
+                                for j in 1:T; if from[j] > 0 && !listed[from[j], j]; listed[from[j], j] = true; push!(I, from[j]); push!(J, j); end; end
+                                for i in 1:T; if to[i] > 0 && !listed[i, to[i]]; listed[i, to[i]] = true; push!(I, i); push!(J, to[i]); end; end
+                        end
+
+                end
+
+        end
+
+        return flows
+end
+
+# Entries of a matrix at the pairs (I[k], J[k]).
+pair_entries(D, I, J) = [D[I[k], J[k]] for k in eachindex(I)]

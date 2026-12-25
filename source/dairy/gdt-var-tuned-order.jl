@@ -198,28 +198,24 @@ issued(f, o, L) = guard ? clamp.(f, unit .* (prices[o] .- reach[L][o, :]), unit 
 
 
 # Squared errors of every candidate at every origin from the tuning start, and the eigenvalue
-# modulus of its fit. A WPF solves every λ of one form and order together at an origin, which is much
-# faster on long histories (see sparse-interior-point-WPF-weights.jl). Other methods fit one candidate
-# at a time.
+# modulus of its fit. A WPF solves a block of consecutive origins together for each λ, which is much
+# faster on long histories (see interior_point_WPF_rolling in sparse-interior-point-WPF-weights.jl).
+# Other methods fit one candidate at a time.
 origins = collect(tune_start:T-minimum(lengths))
 losses = Dict((L, method) => fill(NaN, T, length(candidates[method])) for L in lengths for method in weightings)
 modulus = Dict(method => fill(NaN, T, length(candidates[method])) for method in weightings)
 scored = guard ? Dict((L, method) => fill(NaN, T, length(candidates[method])) for L in lengths for method in weightings) : losses
 started = time()
-together(method) = method in ("WPF11", "WPF22") ? [findall(c -> c[1:2] == (form, p), candidates[method]) for form in forms for p in orders] : [[k] for k in eachindex(candidates[method])]
-Threads.@threads :greedy for (o, method, batch) in [(o, method, batch) for o in reverse(origins) for method in weightings for batch in together(method)]
+origin_blocks = collect(Iterators.partition(origins, 40))
+Threads.@threads :greedy for (block, method, k) in [(block, method, k) for block in reverse(origin_blocks) for method in weightings for k in eachindex(candidates[method])]
 
-        # Flows into the sink of the WPF candidates of this batch with 0 < λ < ∞.
-        solved = [k for k in batch if method in ("WPF11", "WPF22") && 0 < candidates[method][k][3] < Inf]
-        flows = Dict{Int, Vector{Float64}}()
-        if !isempty(solved)
-                form, p, _ = candidates[method][solved[1]]
-                merge!(flows, Dict(zip(solved, interior_point_WPF_path(view(costs[(method, form, p)], 1:o-p, 1:o-p), [candidates[method][k][3] for k in solved]))))
-        end
+        # Flows into the sink of a WPF candidate with 0 < λ < ∞ at each origin of the block.
+        form, p, value = candidates[method][k]
+        solved = method in ("WPF11", "WPF22") && 0 < value < Inf
+        flows = solved ? interior_point_WPF_rolling(costs[(method, form, p)], value, block .- p) : fill(nothing, length(block))
 
-        for k in batch
-                form, p, value = candidates[method][k]
-                w = weights(method, form, p, value, o, get(flows, k, nothing))
+        for (o, e) in zip(block, flows)
+                w = weights(method, form, p, value, o, e)
                 result = method == "DLBA" ? forecasts(form, p, o, w, value[2]) : forecasts(form, p, o, w)
                 result === nothing || (modulus[method][o, k] = result[2])
                 for L in lengths; o + L <= T && (losses[(L, method)][o, k] = result === nothing ? Inf : loss(result[1][L], o, L)); end
