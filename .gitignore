@@ -2,38 +2,19 @@
 .vscode/*
 temp/*
 
-# Hourly solar output, too many lines to track (regenerate with source/download-solar-output.jl).
-data/solar-output-*.csv
-
-# Crop yields, too many lines to track (regenerate with source/download-crop-yields.jl).
-data/crop-yields-*.csv
-
-# Results with too many lines to track (regenerate with the scripts in source/).
-data/train-and-test-crop-yields.csv
-data/train-and-test-crop-yields-by-year.csv
-data/train-and-test-daily-firming-solar-fleets.csv
-data/train-and-test-battery-firming-solar-farms.csv
-data/ex-post-return-processes-portfolio-*.csv
-
-# M5 newsvendor scores, too many lines to track (regenerate with source/tabulate-m5-newsvendor.jl).
-data/ex-post-m5-newsvendor.csv
-
 # Personal notes, such as HPC upload commands.
 upload.txt
 
-# Supermarket prices of the pricing problem, unzipped from data/pricing-prices.zip (run unzip
-# pricing-prices.zip in data/ before the scripts in source/pricing/).
+# Prices of the pricing problem, unzipped from data/pricing-prices.zip (supermarkets) and
+# data/pricing-prices-retail.zip (five further shops of source/pricing/ten-retail-table.jl and the random
+# products of draw-300.jl, which go in temp/bidding/out/). Unzip both in data/ before the scripts in
+# source/pricing/.
 data/pricing-prices/
-
-# Data of the other problems, kept out of git.
-data/crop-yields-data-source.md
-data/m5-data-source.md
-data/solar-output-data-source.md
-data/ex-post-cyclic-trend-newsvendor.csv
-data/ex-post-squared-WPF-newsvendor-*.csv
-data/train-and-test-battery-firming-solar.csv
-data/train-and-test-dairy-price-bands.csv
-data/train-and-test-stock-values-newsvendor.csv
 
 # Upload and submit script for the HPC, with the login, kept personal like upload.txt.
 source/pricing/every-product-submit.sh
+
+# Notes and LaTeX drafts.
+notes/
+*.tex
+*.bib

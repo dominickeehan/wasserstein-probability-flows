@@ -1,8 +1,7 @@
-using Dates, Printf, Statistics
+using Dates, Printf
 
-# Prints the LaTeX rows of the supermarket table (from the price files of every-product.jl) and of the
-# performance table (from the preliminary scores in out/constant-all-25.txt) for the pricing subsection.
-# When the CX3 run is in, the performance rows should come from out/every-product-score.txt instead.
+# Prints the LaTeX rows of the supermarket table from the price files of every-product.jl. The rows of
+# the performance table come from pricing-paper-scores-draw.jl.
 
 
 
@@ -38,30 +37,3 @@ for (file, name, country, last_week) in chains
                 replace(string(N), r"(?<=\d)(?=(\d{3})+$)" => "{,}"), W, first_week)
 end
 println("% ", total, " products in all")
-
-
-
-# Scores of windowing, smoothing and WPF11 at each cost, with equal weights at 100, and the t statistics
-# of WPF11 against windowing and smoothing (over weeks / over products).
-lines = readlines("temp/bidding/out/constant-all-25.txt")
-blocks = [findfirst(startswith("cost $c "), lines) for c in ("0.3", "0.5", "0.7")]
-row(b, file) = split(lines[findfirst(l -> startswith(l, file * " "), lines[(b + 1):end]) + b])
-scores = [[parse.(Float64, row(b, file)[[3, 4, 6]]) for b in blocks] for (file, _...) in chains]
-t(b, file, against) = (r = join(row(b, file), " "); m = match(Regex("$against (\\S+)/(\\S+)"), r); parse.(Float64, m.captures))
-
-println("\n% Supermarket & windowing, then smoothing, then WPF, each at costs 0.3, 0.5 and 0.7, with the lowest score at each cost in bold")
-bold(x, xs) = x <= minimum(xs) + 1e-9 ? @sprintf("\\textbf{%.1f}", x) : @sprintf("%.1f", x)
-for (k, (file, name, _...)) in enumerate(chains)
-        println(name, " & ", join([bold(scores[k][s][m], scores[k][s]) for m in 1:3 for s in 1:3], " & "), " \\\\")
-end
-means = [mean(scores[k][s][m] for k in eachindex(chains)) for s in 1:3, m in 1:3]
-println("Mean & ", join([bold(means[s, m], means[s, :]) for m in 1:3 for s in 1:3], " & "), " \\\\")
-
-# Supermarkets where WPF11 is clearly ahead, level or clearly behind (both t statistics at least 2 in
-# size), and the mean gap over supermarkets with its t statistic.
-for (against, m) in (("window", 1), ("smooth", 2)), (s, b) in enumerate(blocks)
-        ts = [t(b, file, against) for (file, _...) in chains]
-        gaps = [scores[k][s][3] - scores[k][s][m] for k in eachindex(chains)]
-        @printf("%% cost %.1f against %s: ahead %d, level %d, behind %d, lower at %d, mean gap %+.2f (t %.1f)\n", [0.3, 0.5, 0.7][s], against, count(x -> maximum(x) <= -2, ts),
-                count(x -> !(maximum(x) <= -2 || minimum(x) >= 2), ts), count(x -> minimum(x) >= 2, ts), count(<(0), gaps), mean(gaps), mean(gaps) / (std(gaps) / sqrt(length(gaps))))
-end

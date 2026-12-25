@@ -1,4 +1,4 @@
-# DLBA W2 for the weighted VARs of gdt-var-forecast.jl: Wp_DRO_weights from weights.jl and the W2-DRO regression of
+# DLBA W2 for the weighted VARs of gdt-var-tuned-order.jl: Wp_DRO_weights from weights.jl and the W2-DRO regression of
 # fit_W2_DRO_weighted_AR1_model (dairy-price-forecastings.jl) with any number of regressors, so it also fits the VAR(2).
 include("../weights.jl")
 

@@ -1,3 +1,0 @@
-# Tuned dump and one summary line per cost. zsh score-chain.sh NAME WARM FILE...
-name=$1; w=$2; shift 2
-WARM=$w DUMP=temp/bidding/dumps/$name.jls julia source/pricing/pooled-general.jl $@ > /dev/null && julia source/pricing/final-table.jl temp/bidding/dumps/$name.jls

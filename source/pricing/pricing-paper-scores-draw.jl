@@ -1,8 +1,8 @@
 using Serialization, Printf, Statistics, Random
 
 # Scores of every method on the 300 random products per supermarket of draw-300.jl (run by
-# every-product-fast.jl without WPF22), with bootstrap t statistics, as LaTeX rows for the pricing table
-# of notes/pricing-subsection.tex. Same table and bootstrap as pricing-paper-scores.jl. With asia, adds the
+# every-product-fast.jl without WPF22), with bootstrap t statistics, as LaTeX rows for the pricing
+# table. With asia, adds the
 # five supermarkets in Hong Kong and two in Malaysia below the others, and the means are over all 25.
 #       julia source/pricing/pricing-paper-scores-draw.jl [asia]
 folder = "temp/bidding/out/every-product-fast"

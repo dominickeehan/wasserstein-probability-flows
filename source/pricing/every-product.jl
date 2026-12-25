@@ -5,8 +5,7 @@ include("ipopt-WPF.jl")
 
 # Every method of the pricing comparison on a block of products of one supermarket, for the CX3 jobs of
 # every-product.pbs and the scores of every-product-score.jl. Each product tunes every method inside
-# the job and only the tuned profits and chosen parameters are saved, in out/every-product. Same weeks,
-# costs, grids and tuning as constant-more.jl, refine-run.jl, constant-all-25.jl and dlba-tuned.jl.
+# the job and only the tuned profits and chosen parameters are saved, in out/every-product.
 # ARGS are the supermarket, the products and optionally rows. Without rows the products are positions
 # in the random product list and with rows they are lines of the price file.
 BLAS.set_num_threads(1)

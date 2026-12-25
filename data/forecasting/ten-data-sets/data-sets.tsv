@@ -1,0 +1,11 @@
+name	label	setting	frequency	form	source
+gdt-dairy	GDT dairy auctions	Dairy	fortnightly	either	Global Dairy Trade
+eu-pigs-monthly	EU pig prices by month	Livestock	monthly	either	European Commission
+wb-sugar-first	Sugar	Crops	monthly	either	World Bank
+wb-grains-first	Grains and soybeans	Crops	monthly	either	World Bank
+us-saving-rate-first	US personal saving rate	Households	monthly	either	US Bureau of Economic Analysis (FRED)
+us-scrap-first	US scrap prices	Industry	monthly	either	BLS (FRED)
+us-credit-spreads-first	US credit and term spreads	Interest rates	monthly	raw	Federal Reserve (FRED)
+us-housing-starts-first	US housing starts	Housing	monthly	either	US Census Bureau (FRED)
+us-capacity-use-first	US capacity utilisation	Industry	monthly	raw	Federal Reserve (FRED)
+wb-energy-first	Crude oil and natural gas	Energy	monthly	either	World Bank

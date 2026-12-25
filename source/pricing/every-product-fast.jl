@@ -15,7 +15,9 @@ include("sparse-WPF.jl")
 # in the random draws of draw-300.jl. A fourth argument noWPF22 leaves WPF22 out (its tuned profits are NaN).
 # A fifth argument, a number of weeks, keeps only that many of the last weeks (0 for all). A sixth argument
 # grids also saves the profit of every parameter of windowing, smoothing, similar weeks and WPF11. A
-# seventh argument low adds ten WPF11 penalties λ p from 0.01 to 0.63 below the usual grid.
+# seventh argument low adds ten WPF11 penalties λ p from 0.01 to 0.63 below the usual grid. An eighth
+# argument noDLBA leaves DLBA W1 and DLBA W2 out (their tuned profits are NaN), for prices with many
+# distinct values where they are slow.
 BLAS.set_num_threads(1)
 chain, positions = ARGS[1], eval(Meta.parse(ARGS[2]))
 kind = length(ARGS) >= 3 ? ARGS[3] : "list"
@@ -23,6 +25,7 @@ const skip_WPF22 = get(ARGS, 4, "") == "noWPF22"
 const weeks = parse(Int, get(ARGS, 5, "0"))
 const save_grids = get(ARGS, 6, "") == "grids"
 const low = get(ARGS, 7, "") == "low"
+const skip_DLBA = get(ARGS, 8, "") == "noDLBA"
 name = "$chain-$kind-$(first(positions))-$(last(positions))" * (skip_WPF22 ? "-noWPF22" : "") * (weeks > 0 ? "-W$weeks" : "") * (save_grids ? "-grids" : "") * (low ? "-low" : "")
 
 
@@ -196,7 +199,7 @@ Threads.@threads :greedy for i in 1:N
                 # DLBA W1 and DLBA W2 at every ratio, radius and cost.
                 v = sort(unique(p))
                 at = [searchsortedfirst(v, z) for z in p]
-                for j in eachindex(ratios)
+                for j in (skip_DLBA ? (1:0) : eachindex(ratios))
 
                         q1, q2 = zeros(length(v)), zeros(length(v))
                         for t in 1:T; q1[at[t]] += W1_weights[d][j][t]; q2[at[t]] += W2_weights[d][j][t]; end
@@ -225,6 +228,7 @@ Threads.@threads :greedy for i in 1:N
         end
         for (method, P) in (("DLBA W1", P1), ("DLBA W2", P2)), s in 1:3
 
+                if skip_DLBA; tuned[method][i, :, s] .= NaN32; continue; end
                 profit_so_far = cumsum(Float64.(P[:, :, :, s]), dims = 1)
                 for (j, d) in enumerate(test); a, k = best_two(view(profit_so_far, d - 1, :, :)); tuned[method][i, j, s] = P[d, a, k, s]; DLBA_choice[method][i, j, s, :] .= (a, k); end
 

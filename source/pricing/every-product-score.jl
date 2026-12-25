@@ -13,7 +13,7 @@ asian = ["aeon", "watsons", "parknshop", "jasons", "wellcome", "econsave", "mydi
 names = ["previous", "window", "smoothing", "similar", "WPF11", "WPF22", "DLBA W1", "DLBA W2"]
 costs = [0.3, 0.5, 0.7]
 
-# Newey-West t statistic with 4 lags over weeks and t statistic over products, as in middle-score.jl.
+# Newey-West t statistic with 4 lags over weeks and t statistic over products.
 function newey_west(d, lags = 4); e = d .- mean(d); m = length(d); v = sum(abs2, e) / m + 2 * sum((1 - l / (lags + 1)) * sum(e[(l + 1):m] .* e[1:(m - l)]) / m for l in 1:lags); return v <= 1e-18 ? 0.0 : mean(d) / sqrt(v / m); end
 t_products(p) = length(p) < 3 || std(p) < 1e-12 ? 0.0 : mean(p) / (std(p) / sqrt(length(p)))
 
